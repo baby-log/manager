@@ -65,6 +65,8 @@ const columns: YTableColumn<ProductVO>[] = [
   { prop: 'brand', label: '品牌', minWidth: 110 },
   { prop: 'name', label: '品名', minWidth: 150 },
   { prop: 'spec', label: '规格', minWidth: 110 },
+  { prop: 'model', label: '型号', minWidth: 110 },
+  { prop: 'size', label: '尺寸', minWidth: 90 },
   { prop: 'defaultDose', label: '默认剂量', minWidth: 100 },
   { prop: 'sortOrder', label: '排序', width: 76, align: 'center' },
   { prop: 'enabled', label: '状态', width: 80, align: 'center', slot: 'enabled' },
@@ -104,6 +106,8 @@ const formSchemas: YFormSchema[] = [
     rules: [{ required: true, message: '品名不能为空', trigger: 'blur' }],
   },
   { field: 'spec', label: '规格', component: 'input', placeholder: '如 900g/罐，最长 100 字' },
+  { field: 'model', label: '型号', component: 'input', placeholder: '如 卓傲 1 段，最长 100 字（选填）' },
+  { field: 'size', label: '尺寸', component: 'input', placeholder: '如 NB / S / M / L / XL，最长 32 字（选填）' },
   { field: 'defaultDose', label: '默认剂量', component: 'input', placeholder: '如 30ml/次，最长 100 字' },
   {
     field: 'sortOrder',
@@ -216,6 +220,8 @@ async function handleSubmit(): Promise<void> {
       brand: formModel.brand as string,
       name: formModel.name as string,
       spec: (formModel.spec as string) || undefined,
+      model: (formModel.model as string) || undefined,
+      size: (formModel.size as string) || undefined,
       defaultDose: (formModel.defaultDose as string) || undefined,
       // 服务端 @NotNull：清空后按 0 提交，否则整单校验被拒（M67）
       sortOrder: formModel.sortOrder == null || formModel.sortOrder === '' ? 0 : Number(formModel.sortOrder),

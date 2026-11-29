@@ -53,6 +53,10 @@ export interface ProductVO {
   brand: string;
   name: string;
   spec?: string;
+  /** 型号/系列（3.4.0 可空列；空时展示回退 name） */
+  model?: string;
+  /** 尺寸（3.4.0 可空列；空时展示回退 spec） */
+  size?: string;
   defaultDose?: string;
   /** 展示排序：数字越大越靠前（M67，产品级共享，后台可维护含内置行） */
   sortOrder?: number;
@@ -88,6 +92,10 @@ export interface ProductEditRequest {
   brand: string;
   name: string;
   spec?: string;
+  /** 型号/系列（选填、可空；空值不上送） */
+  model?: string;
+  /** 尺寸（选填、可空；空值不上送） */
+  size?: string;
   defaultDose?: string;
   /** 展示排序：数字越大越靠前（M67，必填；服务端 @NotNull，缺省会被校验拒） */
   sortOrder: number;
