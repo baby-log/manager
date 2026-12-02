@@ -125,3 +125,20 @@ GitHub 22 端口偶发不通时改用 `ssh://git@ssh.github.com:443/<org>/<repo>
 
 - 管理端无端侧云同步 / 画面上传开关载体（`apps/admin/src/api/babylog/media.ts` 是 K3 既有配额能力），按「不越权新增页面」原则零代码改动、仅文档留痕；K8 未新增管理端端点 / 菜单 / 权限字符。
 - ui `dist` 生产包未重建（六端 release 产物同口径，见 `发布包/K8-M79-画面云同步开关解锁/BUILD-LOG.md` §四待拍板）。**未 commit / 未 push**；零对外动作、不自行验收、不生成 K9 提示词。
+
+### K16 / M84 · R4 费用记账本 · 管理端（ui · 2026-12-02，工作区未提交 · 未纳入版本段落）
+
+> `develop` 上未提交未发版的开发批次（M 号 **M84**：写前 grep 七仓 `PROGRESS.md`/`CHANGELOG.md`，`M83` 为 K15 已占、`M84` 仅 `server` K15 段「`M83`/`M84` 0 命中」复核声明文本、非实际占用 ⇒ `36` §三 / `23A` §14.2-3 申报成立），不新开版本号段落、不回改 `[3.5.0]` 及以上历史。
+- **交付**：Q6 内置产品新增表单（`createProduct` → `POST /babylog/product`，权限 `babylog:product:add`，服务端 31~90 段分配 id）；`api/babylog/expense.ts` + `views/babylog/expense/index.vue`（**sys 侧严格只读**：2 个 GET、15 列明细 + 详情 + 整数分小计、零写入/导出按钮）；`packages/types/src/babylog.ts` 加 12 品类枚举与 `ExpenseVO` / `ExpenseQuery`；K15 移交项① quota 读 URL 切管理端前缀。配套 server `V2.2.28` 菜单解封。
+- **验证**：`pnpm typecheck` **5/5 Done / EXIT 0**；本批 5 文件 ESLint **0 error**（全仓 30482 errors 为既有基线债、未越权修）。
+- **边界 / 纪律**：`3.5.0` 本批一次升、链内 K15~K17 不逐节点升（`36` §三），本节点**不升版本**；`bl_expenses` 是服务端专用表，不进 `SyncTable` / 不参与 `/sync/changes` / 不进 outbox，19 张同步表契约锁保持；Q9 金额恒为 JSON 字符串、端侧聚合走整数分；12 品类 / Long 全字符串 / null 键缺省 / 裸 token 无 Bearer / 8480~8483 六端文案逐字一致；零本地费用表、零迁移、零 CSV 模板列、零 `MediaUploadGate` 交集。**未 commit / 未 push**、未打 tag、未出包、未部署、未起 18080；不自行判定验收、不生成下一节点提示词。
+
+### K17 · 3.5.0 批次收口（ui · 2026-12-02 · 不写 M 号 · 未纳入版本段落）
+
+> 收口节点零业务代码改动，照 K12 / K13 / K14 先例不占 M 批次；M 上限 M84（K16 占）、不新申报、不升版本、不回改 `[3.5.0]` 及以上历史。逐条见 [PROGRESS.md](PROGRESS.md) 尾章「K17 · 3.5.0 批次收口」。
+
+- **门禁**：① 现在就推 12 远端 ② 两批＋M84并入批1 ③ 开工先改回2处 ④ 留到V3统一发布收口 ⑤ 两批＋M84并入批1 ⑥ master 保持不动。
+- **本仓动作**：本仓 9 项 dirty 全为 K16 产出（Q6 产品新增表单 + sys 只读费用页 + 类型 / API + 菜单解封），整体并入批2；本段随批2 提交。
+- **验证**：K17 本轮真跑 server biz 422/422、契约锁 19/19、Mini 五项自测全绿、六类静态扫描全清；其余端沿用 K16 收口当期结果且代码未改。
+- **纪律**：逐路径精确 `git add` + 严格断言暂存区 == 批次清单（绝不 `git add -A`）、K15/K16 两批严格分开、只推 develop 双远端 FF、master 不动、零 tag / 零强推 / 零部署 / 零对外发布；按门禁④本节点**不重出发布包**（留 V3 统一发布收口）。
+- **移交**：基线噪声三项 + 环境依赖冒烟五项 + 门禁甲 / 残留 worktree / `upstream` 禁推 / 硬件支线 K11 / 采集侧整机，照单携带、不随本节点关闭。待龙哥综合验收，四问报告后即停。

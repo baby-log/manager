@@ -10,8 +10,8 @@ import { adjustMediaQuota, getMediaQuota } from '@/api/babylog/media';
  * 媒体容量配额（K3 / M70 接入侧；服务端底座见 K2/M69 `docs/media-endpoints-M69.md` §二）。
  *
  * 每宝宝「初始容量展示」+ 后台「动态调整」：
- * - 读 `GET /app/babylog/media/quota?childId=`（端点 #7，App 前缀）
- * - 写 `PUT /babylog/media/quota`（端点 #8，管理端前缀），字段 childId + ownerUserId + adjustedBytes
+ * - 读 `GET /babylog/media/quota?childId=`（管理端前缀，sys 侧只读端点；K16 由 App 前缀切入）
+ * - 写 `PUT /babylog/media/quota`（管理端前缀），字段 childId + ownerUserId + adjustedBytes
  *   已存在行服务端保留原 user_id；ownerUserId 仅「行尚不存在」时建行用。
  *
  * 菜单权限字符（K2→K3 移交点，端点文档 §2.2「K3 配额页落地时再一并登记」）：

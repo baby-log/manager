@@ -8,7 +8,7 @@ import type { Emptyable, PageQuery } from './common';
  * 枚举一律存 name 字符串（FORMULA / PENDING …），绝不存序号。
  */
 
-/* ================= 媒体容量配额（/app/babylog/media/quota + /babylog/media/quota，K3/M70） ================= */
+/* ================= 媒体容量配额（/babylog/media/quota，K3/M70；K16 读写统一管理端前缀） ================= */
 
 /**
  * 宝宝媒体容量配额（对齐 K2/M69 `MediaQuotaVO`）。
@@ -86,7 +86,7 @@ export interface ProductQuery extends PageQuery {
   enabled?: Emptyable<number>;
 }
 
-/** 内置产品编辑请求（对齐 ProductEditCmd；无新增——内置行只由服务端 seed 产生） */
+/** 内置产品新增/编辑请求（对齐 ProductEditCmd；K16/Q6 起新增与编辑共用同一 Cmd） */
 export interface ProductEditRequest {
   category: string;
   brand: string;
@@ -422,4 +422,73 @@ export interface AdminReminderVO {
 export interface AdminReminderQuery extends PageQuery {
   userId?: string;
   childId?: string;
+}
+
+/* ================= 费用记录（/babylog/expense，K16 / 37 号契约） ================= */
+
+/**
+ * 费用品类 12 值枚举（37 号 §四 Q8-1）。
+ * 前 4 值与 products.category 同名但语义不同（费用分类 vs 产品分类），
+ * 禁止共用具象化逻辑；中文标签六端逐字统一。
+ */
+export const EXPENSE_CATEGORIES = [
+  { value: 'FORMULA', label: '奶粉' },
+  { value: 'SUPPLEMENT', label: '补剂' },
+  { value: 'MEDICINE', label: '药品' },
+  { value: 'DIAPER', label: '纸尿裤' },
+  { value: 'FOOD', label: '辅食' },
+  { value: 'CARE', label: '洗护' },
+  { value: 'CLOTHING', label: '衣物' },
+  { value: 'TOY', label: '玩具' },
+  { value: 'GEAR', label: '器具' },
+  { value: 'MEDICAL_SERVICE', label: '医疗' },
+  { value: 'SERVICE', label: '服务' },
+  { value: 'OTHER', label: '其他' },
+] as const;
+
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number]['value'];
+
+/**
+ * 费用记录出站行（对齐 ExpenseVO，37 号 §六逐列）。
+ *
+ * 契约要点：
+ * - 金额 amount / quantity / unitPrice 恒为 **JSON 字符串**（DECIMAL(10,2)、
+ *   两位小数 ROUND_HALF_UP），不是 number；展示直接拼接，求和按「分」整数换算，
+ *   禁止用浮点直接累加（Q9 尾差）。
+ * - 所有 Long（id/userId/childId/productId/purchasedAt）均为字符串。
+ * - 全局 NON_NULL：可空列缺键，前端一律可选字段并容忍 undefined。
+ * - deleted / 审计四列 / size_snapshot / receipt_attachment 不下发
+ *   （首版无导出 Q8-5、无小票 Q8-3）。
+ */
+export interface ExpenseVO {
+  id: string;
+  userId?: string;
+  /** NULL = 全家/共用（Q8-2） */
+  childId?: string;
+  category: string;
+  productId?: string;
+  productNameSnapshot?: string;
+  brandSnapshot?: string;
+  specSnapshot?: string;
+  /** 金额（元），必填，字符串如 "12.50" */
+  amount: string;
+  /** 数量（可选），字符串 */
+  quantity?: string;
+  /** 单价（可选），JSON 键 unitPrice，字符串 */
+  unitPrice?: string;
+  /** 购买时间 epoch millis，字符串 */
+  purchasedAt: string;
+  channel?: string;
+  merchant?: string;
+  note?: string;
+}
+
+/** 费用分页查询（对齐 ExpensePageQuery；按月 / 品类 / 宝宝筛选） */
+export interface ExpenseQuery extends PageQuery {
+  category?: string;
+  childId?: string;
+  /** 购买时间下界 epoch millis（含）；字符串 */
+  monthStart?: string;
+  /** 购买时间上界 epoch millis（含）；字符串 */
+  monthEnd?: string;
 }

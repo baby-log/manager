@@ -56,3 +56,25 @@
 - **节点交付（仓外）**：`独立产品规划/32-V3全功能统一契约.md`（14 节，含 `33` §4.3 22 行「A5 起未做功能→节点」映射表 + §3.1 六类「保留、依据」）；第七仓 `BabyLog-Sentinel/` 本地骨架 9 文件（`git init` + README/PROGRESS/CHANGELOG/.gitignore + 最小 Android 占位工程；零业务代码 / 零 SDK / 零摄像头·麦克风权限 / 零模型权重 / 零 commit·push）；gitee + GitHub 双远端空仓未建好 → 登记「远端待关联」，AI 不代建、不 push。
 - **边界 / 红线**：不改六仓源码内容、不接摄像头·麦克风、不引第三方 SDK、不自训模型、不预先定硬件 BOM、不 commit / 不 push / 不 merge / 不打 tag / 不出包·部署 / 不碰正服·测试环境·数据库 / 不起 18080 / 不跑冒烟 / 不改版本字段 / 不改隐私政策单一源；不填 `23A`「已验收 / 验收结论」两列、不自行判定验收、不生成 K14 及任何后续提示词；不编辑 `22`~`31`/`33`/`23` 正文/`24` 归档原文。
 - **状态**：待龙哥综合验收；`28` §九 九项 + K0~K12 累积遗留 + 环境依赖冒烟照单携带、不随本节点关闭（按 `33` §4.3 分别落 K21 / K23 发布收口 / 龙哥）。报告后即停；通过后主会话才按 `23` §2.5 生成 K14 提示词。
+
+### K16 / M84 · R4 费用记账本 · 管理端（ui · 2026-12-02，工作区未提交）
+
+- **节点范围**：K16「四端 + ui · REST 封装 / 录入页 / 列表 / 统计 + Q5/Q6/E7」；本仓只做管理端（sys 侧）与类型单一源。
+- **Q6 新增内置产品**：`api/babylog/product.ts` 加 `createProduct()` → `POST /babylog/product`；`views/babylog/product/index.vue` 加「新增内置产品」按钮（`v-hasPermi="'babylog:product:add'"`）+ 表单 + `isEdit` 分叉；产物恒 `is_builtin=1`、id 由服务端在 31~90 预留段单调分配。
+- **sys 侧只读费用页（关键裁定）**：新建 `api/babylog/expense.ts`（仅 `page` / `detail` 两个 GET）与 `views/babylog/expense/index.vue`（12 品类 / 月份 / 宝宝筛选、15 列明细、详情弹窗、本页金额小计）。`AdminExpenseController` 只有 2 个 GET、`V2.2.27` 菜单明写「不提供新增/编辑/删除/导出」⇒ **严格只读、零写入按钮**；小计按整数分累加规避 Q9 尾差。
+- **类型**：`packages/types/src/babylog.ts` 加 `EXPENSE_CATEGORIES`（12 值 + 中文标签）/ `ExpenseVO` / `ExpenseQuery`。
+- **K15 移交项①**：`api/babylog/media.ts` 读 quota URL 由 `/app/babylog/media/quota` 切到管理端前缀 `/babylog/media/quota`；`views/babylog/mediaQuota/index.vue` 注释同步订正。
+- **配套 server**：`V2.2.28__babylog_expense_menu_visible.sql` 把 5080 菜单 `visible` 翻回 0（不改 `V2.2.27` checksum）。
+- **验证（真跑）**：`pnpm typecheck` **5/5 workspace 全 Done、EXIT 0**；本批 5 个新增/修改文件单独 ESLint **0 error**（全仓 30482 errors 为 demo/generator 等既有基线债，未越权修）。
+- **边界 / 纪律**：`3.5.0` 本批一次升、链内 K15~K17 不逐节点升（`36` §三），本节点**不升版本**；`bl_expenses` 是服务端专用表，不进 `SyncTable` / 不参与 `/sync/changes` / 不进 outbox，19 张同步表契约锁保持；Q9 金额恒为 JSON 字符串、端侧聚合走整数分；12 品类 / Long 全字符串 / null 键缺省 / 裸 token 无 Bearer / 8480~8483 六端文案逐字一致；零本地费用表、零迁移、零 CSV 模板列、零 `MediaUploadGate` 交集。**未 commit / 未 push**、未打 tag、未出包、未部署、未起 18080；不自行判定验收、不生成下一节点提示词。
+
+### K17 · 3.5.0 批次收口（ui · 2026-12-02 · 不写 M 号）
+
+> 收口节点零业务代码改动，照 K12 / K13 / K14 先例**不占 M 批次**；M 上限 **M84**（K16 占），本节点不新申报、不升版本（`3.5.0` 本批一次升）。本章为纯文末追加，上文历史原文一字未改。
+
+- **门禁 6 项答案原文（龙哥开工拍板）**：① **现在就推 12 远端**；② **两批＋M84并入批1**；③ **开工先改回2处**（09:22 test 打包临时地址 Mini `utils/config.js` / iOS `HTTPClient.swift`，已逐字节改回 develop HEAD、`cmp` 一致、`git diff` 空）；④ **留到V3统一发布收口**（`35` §八步骤 7 与 `26` #3 口径差以 `26` #3 优先，本节点不出包）；⑤ **两批＋M84并入批1**（server `PROGRESS.md` / `CHANGELOG.md` 的 M84 段并入批1）；⑥ **保持不动**（master 只登记、不合并、不 push）。新增⑦ 两处临时地址处置并入③。
+- **本仓动作**：本仓 9 项 dirty 全为 K16 产出（Q6 产品新增表单 + sys 只读费用页 + 类型 / API + 菜单解封），整体并入批2；本段随批2 提交。
+- **提交纪律**：逐路径精确 `git add` + 严格断言「暂存区 == 批次清单」，**绝不 `git add -A` / `git add .`**；K15 未提交 14 行与 K16 本节点 15 行严格分批；只推 develop 双远端 FF（显式 URL、GitHub 走 `ssh://git@ssh.github.com:443`）、零强推、master 不动、`upstream` 禁推、失败不重试不换通道、零 tag / 零部署 / 零对外发布；`35` §八步骤 7「七仓 0 剩余」。
+- **验证（K17 本轮真跑）**：server biz **422/422**（0 failures / 0 errors / BUILD SUCCESS）；契约锁 `SyncTable` 19 / `SYNC_SPECS` 19 / `hasSize(19)` 9 文件 / `bl_expenses` 未进 `SyncTable`；Q9 `DECIMAL(10,2)` + 各端整数分定点；隐私双开关默认关（Mini `allowed:false` ×3 / TV `cloudSyncEnabled=false`）；8480~8483 在 server / Android / iOS / TV / Mini 各 4 条逐字一致；端点 app `/app/babylog/expense` + sys `/babylog/expense` 一致；版本残留 M85+ 0 / 旧 3.4.x 0 / 3.5.0 不升；域名反扫业务源码零测试域名污染（命中全为历史文档 / 注释 / 既有 dev 脚本）；Mini 自测 **13/13 + 8/8 + 12/12 + 17/17 + 主包 515.8 KiB / 134 文件 PASS**。ui / Android / iOS / TV 编译与单测**沿用 K16 收口当期真跑结果且 K17 代码零改动**（ui typecheck 5/5、Android 12/12·全量 582、iOS BUILD SUCCEEDED·14/14、TV 13/13·全量 256/256），注明口径、不伪造重跑。
+- **未过 / 移交（如实登记，不写成通过）**：ui 全仓 `pnpm lint` 30482 errors、`babylog-starter-job` 3 个 `RetentionJobWiringGuardTest`、iOS 2 个离屏渲染测试（均为既有基线债，只登记不修）；环境依赖冒烟 dev 18080 / COS / xxl-job / K4 五项构造事件 / K5 AI 冒烟按 K2~K16 先例移交龙哥库环境补跑；门禁甲 master 合并方式 / 残留 worktree / `upstream` 禁推 / 硬件支线 K11 / 采集侧整机（K17 验收后另立、不预占号）照单携带。
+- **状态**：待龙哥综合验收；`23A` K17 行只填 5 列（状态 `待验收` / 会话日期 / M 号 / 基线 HEAD / 遗留与移交），验收两列留 `—`；四问报告后即停，不生成 K18 及以后任何提示词。

@@ -11,18 +11,21 @@ import {
   ElUpload,
 } from 'element-plus';
 import type { UploadRequestOptions } from 'element-plus';
+import { Plus } from '@element-plus/icons-vue';
 import { YDialog, YForm, YSearchForm, YTable } from '@pivotos/ui';
 import type { YFormOption, YFormSchema, YTableColumn } from '@pivotos/ui';
 import type { ProductEditRequest, ProductQuery, ProductVO } from '@pivotos/types';
 import { formatDate } from '@pivotos/core';
-import { getProduct, removeProduct, updateProduct } from '@/api/babylog/product';
+import { createProduct, getProduct, removeProduct, updateProduct } from '@/api/babylog/product';
 import { presignDownload, uploadFileWithMeta } from '@/api/file';
 import { useTablePage } from '@/hooks';
 
 /**
- * 内置产品库（M10 契约：/babylog/product，固定 is_builtin=1）。
- * 无新增按钮：内置行（id 1~99）只由服务端 seed（V2.2.8，32 行）产生，
- * 管理端仅查 / 编辑（含上下架）/ 软删；改动经 App 端 base 通道增量下发。
+ * 内置产品库（M10 契约：/babylog/product，固定 is_builtin=1；K16 / Q6 新增 POST）。
+ * K16 / Q6（37 号 §8.2）起管理端可「新增内置产品」：服务端在 31~90 预留段
+ * 单调分配 id、强制 is_builtin=1 / user_id=0 / device_id='builtin'，
+ * 产物恒为内置行；编辑（含上下架）/ 软删走既有闭环，8345 / 8349 / 8348 语义不动。
+ * 改动经 App 端 base 通道增量下发。
  * M38：图标字段由手填 file_id 改为内嵌 el-upload 直传 plugin-file（沿用管理端登录态），
  * 上传成功回填 file_id + 即时预览；替换/移除后旧文件不即时删除，按 M13 孤儿差集
  * 清理口径回收（引用解除即孤儿，由清理器统一处理）。
@@ -75,7 +78,7 @@ const columns: YTableColumn<ProductVO>[] = [
   { prop: 'serverUpdatedAt', label: '最后维护', width: 170, slot: 'serverUpdatedAt' },
 ];
 
-// ---------- 编辑（无新增：内置行只由服务端 seed 产生） ----------
+// ---------- 新增 / 编辑（K16 / Q6：两者共用同一表单与 ProductEditCmd） ----------
 const dialogVisible = ref(false);
 const confirmLoading = ref(false);
 const formRef = ref<InstanceType<typeof YForm>>();
@@ -202,6 +205,14 @@ function handleIconClear(): void {
   iconPreviewUrl.value = '';
 }
 
+/** K16 / Q6：清空表单并置默认值，走 POST；id 由服务端在 31~90 预留段分配。 */
+function openAdd(): void {
+  Object.keys(formModel).forEach((k) => delete formModel[k]);
+  Object.assign(formModel, { category: 'FORMULA', sortOrder: 0, enabled: 1 });
+  iconPreviewUrl.value = '';
+  dialogVisible.value = true;
+}
+
 async function openEdit(row: ProductVO): Promise<void> {
   const detail = await getProduct(row.id);
   Object.keys(formModel).forEach((k) => delete formModel[k]);
@@ -229,8 +240,15 @@ async function handleSubmit(): Promise<void> {
       iconPath: (formModel.iconPath as string) || undefined,
       enabled: formModel.enabled as number,
     };
-    await updateProduct(formModel.id as string, body);
-    ElMessage.success('保存成功（App 端将经基础数据通道增量同步）');
+    if (isEdit.value) {
+      await updateProduct(formModel.id as string, body);
+      ElMessage.success('保存成功（App 端将经基础数据通道增量同步）');
+    } else {
+      const newId = await createProduct(body);
+      ElMessage.success(
+        `新增成功：内置产品 id=${newId}（服务端在 31~90 预留段分配，产物恒 is_builtin=1）`,
+      );
+    }
     dialogVisible.value = false;
     await load();
   } finally {
@@ -254,8 +272,15 @@ async function handleDelete(row: ProductVO): Promise<void> {
 <template>
   <div class="page-card">
     <div class="product-page__tip">
-      内置产品库只维护服务端预置行（id 1~99），不提供新增；编辑与上下架改动会经 App 端基础数据通道增量下发。
+      内置产品库维护服务端预置行（id 1~99）；新增由服务端在 31~90 预留段分配 id、产物恒为内置行，
+      编辑与上下架改动会经 App 端基础数据通道增量下发。
       排序数字越大越靠前（四端选择列表同口径）；「默认数」是各家庭设为本类默认的偏好行聚合数，跨账号只读。
+    </div>
+
+    <div class="product-page__bar">
+      <ElButton v-hasPermi="'babylog:product:add'" type="primary" :icon="Plus" @click="openAdd">
+        新增内置产品
+      </ElButton>
     </div>
 
     <YSearchForm v-model="params" :schemas="searchSchemas" @search="search" @reset="reset" />
@@ -297,7 +322,7 @@ async function handleDelete(row: ProductVO): Promise<void> {
 
     <YDialog
       v-model="dialogVisible"
-      :title="isEdit ? '编辑内置产品' : '内置产品'"
+      :title="isEdit ? '编辑内置产品' : '新增内置产品'"
       width="640px"
       :confirm-loading="confirmLoading"
       @confirm="handleSubmit"
@@ -336,6 +361,10 @@ async function handleDelete(row: ProductVO): Promise<void> {
   margin-bottom: 12px;
   font-size: 12px;
   color: var(--el-text-color-secondary);
+}
+
+.product-page__bar {
+  margin-bottom: 12px;
 }
 
 .icon-upload {
