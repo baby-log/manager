@@ -3,6 +3,7 @@ import { hasPermi } from '@pivotos/core';
 import { useUserStore } from '@/stores/user';
 import { usePermissionStore } from '@/stores/permission';
 import { useTagsViewStore, loadTagsViewUiConfig } from '@/stores/tagsView';
+import { useAppearanceStore } from '@/views/babylog/appearance/store';
 
 const WHITE_LIST = ['/login'];
 
@@ -31,6 +32,16 @@ export function setupGuard(router: Router): void {
     if (!permissionStore.loaded) {
       try {
         await userStore.fetchInfo();
+        // 40 号契约 §6.2②「登录拉取」+ §十四 方案甲（链 C 首节点）：
+        // 拿到 token 后 GET 外观偏好覆盖本地缓存。sys-user token 打 app-user 端点预期 1002，
+        // 必须**内层** try/catch 吞掉 ApiException / 网络异常，回落本地缓存，
+        // 绝不落到外层 catch（外层会 resetSession 把已登录用户踢回 /login）、绝不弹窗。
+        // 见 40 号 §十四，待龙哥综合验收裁定是否补 sys 侧镜像端点。
+        try {
+          await useAppearanceStore().pull();
+        } catch {
+          // 偏好读取失败绝不阻塞主界面（§6.2⑦ / §6.3）；store.pull 内部已兜底，此处双保险静默。
+        }
         await permissionStore.generateRoutes();
         // 多标签页 UI 开关（持久化 + 激活自动刷新，系统参数下发）随会话装配加载，
         // 内部逐项自兜底不抛错，失败时按默认开启处理

@@ -4,6 +4,16 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 本仓是上游 `pivotos-ui` 的 fork，未全量改名；框架侧变更沿用上游，本文件只记 BabyLog 增量与收官状态。
 
+## [3.5.1] — 链 C 首节点：外观偏好全端化 + 按账号同步（2026-12-03）
+
+本端：外观设置抽屉 + REST 封装 + 登录拉取 + 本地缓存 + B 数据密集场景低饱和退化；按 `40` 号 §十四 甲，sys-user 下账号同步降级、仅本地生效（待龙哥综合验收裁定）。
+
+- 服务端：新增专用表 `bl_appearance_pref`（Flyway `V2.2.29`）+ `GET/PUT /app/babylog/appearance-pref`；不进 `SyncTable`、不参与 `/sync/changes` / `/sync/push`、零 outbox、零 `bl_notice`；`user_id` 服务端按 app-user 裸 token 盖章，读侧只按当前账号单账号。
+- 三皮肤 A/B/C 全端可用（默认 A）、明暗四档 `SYSTEM/LIGHT/DARK/NIGHT` 全端支持（默认跟随系统）；冲突口径「最后写入胜 + 本地缓存 + 登录拉取」；老客户端 3.5.0 及以前降级 A×SYSTEM，不报错、不弹窗、不阻塞。
+- 六端（Android / iOS+Mac / Mini / TV / 后台）+ iPhone Duo 形态适配；鸿蒙随链 D 不启动、不建仓、不设计。
+- 契约见 `40` 号；Phase 0 设计增补见 `01`/`02`/`03` 号文末追加与交互原型 v4（40 页 0 空）。
+- 本节点零出包；测试包按门禁④另授权。
+
 ## [3.5.0] — R4 费用记录统一契约 + P1 批次开链（2026-11-30 · 开发节点 K14）
 
 - 版本号统一 3.5.0（大升级，P1 批次目标锚点；本批一次升，链内 K15~K17 不逐节点升）。

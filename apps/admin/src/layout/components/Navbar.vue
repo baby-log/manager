@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import {
   ElAvatar,
@@ -20,18 +20,26 @@ import {
   SwitchButton,
   User,
 } from '@element-plus/icons-vue';
-import { useDarkMode } from '@pivotos/ui';
 import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/stores/app';
 import { useUserStore } from '@/stores/user';
 import { resetSession } from '@/router/guard';
+import { useAppearanceStore } from '@/views/babylog/appearance/store';
+import AppearancePanel from '@/views/babylog/appearance/AppearancePanel.vue';
 import Breadcrumb from './Breadcrumb.vue';
 
 const { t, locale } = useI18n();
 const router = useRouter();
 const appStore = useAppStore();
 const userStore = useUserStore();
-const { mode, toggle } = useDarkMode();
+// 40 号契约 §八-2（链 C 首节点）：顶栏外观入口 → 抽屉浮层，单一数据源 = appearance store；
+// 不再直接用 useDarkMode().toggle()，避免与新增四档机制出现双轨状态不一致。
+const appearanceStore = useAppearanceStore();
+const appearanceVisible = ref(false);
+const appearanceIcon = computed(() =>
+  appearanceStore.pref.appearanceMode === 'DARK' || appearanceStore.pref.appearanceMode === 'NIGHT'
+    ? Sunny : Moon,
+);
 
 const isFullscreen = ref(false);
 
@@ -81,8 +89,9 @@ async function handleCommand(command: string): Promise<void> {
         <ElButton :icon="FullScreen" circle text @click="toggleFullscreen" />
       </ElTooltip>
 
-      <ElTooltip :content="t('layout.darkMode')">
-        <ElButton :icon="mode === 'dark' ? Sunny : Moon" circle text @click="toggle" />
+      <!-- 40 号契约 §八-2：外观设置入口（皮肤 3 选 + 明暗四档 + 同步三态），浮层非路由页 -->
+      <ElTooltip content="外观设置">
+        <ElButton :icon="appearanceIcon" circle text @click="appearanceVisible = true" />
       </ElTooltip>
 
       <ElDropdown trigger="click" @command="switchLocale">
@@ -119,6 +128,9 @@ async function handleCommand(command: string): Promise<void> {
       </ElDropdown>
     </div>
   </header>
+
+  <!-- 40 号契约 §八-2（链 C 首节点）：外观设置承载体 = 抽屉浮层，非新增路由 page / 页面 ID -->
+  <AppearancePanel v-model="appearanceVisible" />
 </template>
 
 <style scoped>
