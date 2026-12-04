@@ -1,5 +1,5 @@
 /**
- * 外观偏好本地缓存 + 六步登录时序（40 号契约 §6.2 / §6.3 / §十四 · 链 C 首节点）。
+ * 外观偏好本地缓存 + 六步登录时序（40 号契约 §6.2 / §6.3 / §十五 · 链 C 层 2 · ② ui 端节点）。
  *
  * ① 启动：先读本地缓存立即应用（避免换肤闪烁），无缓存 A×SYSTEM
  * ② 登录成功：GET 覆盖本地缓存并应用（router/guard.ts 内调用 pull）
@@ -9,9 +9,14 @@
  * ⑥ 未登录：只用本地缓存 / 默认，不主动调端点（不制造 1002）
  * 冲突 = 服务端单点权威「最后写入胜」：无 version、无客户端时间戳比较、无通知（§6.2）。
  *
- * 【40 号 §十四 方案甲】后台 ui 为 sys-user 体系，打 app-user 端点预期 1002；
- * pull() 一律内层 try/catch 吞掉，回落「本地缓存 → A×SYSTEM」三级兜底，
- * 绝不弹窗、绝不阻断主界面。见 40 号 §十四，待龙哥综合验收裁定是否补 sys 侧镜像端点。
+ * 【40 号 §十五 乙口径 · 后台端按账号同步真正生效】① server 前置节点已补 sys 侧镜像端点，
+ * ui 已切管理端前缀（api/babylog/appearancePref.ts），sys 登录态裸 token 鉴权天然对齐。
+ * `40` §十四 方案甲历史处置（sys-user 打 app-user 端点「预期 1002 / 仅本机生效」）已被取代。
+ * pull() 仍一律内层 try/catch 吞掉「网络失败 / 空响应 / 超时 / 会话失效 1002」，回落
+ * 「本地缓存 → A×SYSTEM」三级兜底，绝不弹窗、绝不阻断主界面（§6.2⑦ / §6.3 / §9.4）。
+ * 【1002 路径评估 · 不裁定】会话失效 1002 究竟沿用本兜底还是按 U2 原意走重登，受 Q4B (g)
+ * 重判约束（取乙后不再走 sys-user 降级、比较基准消失）；龙哥 ① 08:31 验收未对 (g) 单独
+ * 定性 ⇒ ② 照带现有实现、不改行为、不形式消项，评估结论写进四问报告请综合验收明示。
  */
 import { defineStore } from 'pinia';
 import { getToken } from '@pivotos/core';
@@ -87,7 +92,8 @@ export const useAppearanceStore = defineStore('appearance', {
 
     /**
      * §6.2② 登录成功 GET 覆盖本地缓存；⑤ 恢复在线补发；
-     * §十四 方案甲：1002 / 会话异常 / 网络失败一律吞掉，回落本地缓存，绝不弹窗 / 阻断。
+     * §十五 乙口径：会话失效 1002 / 网络失败 / 空响应一律吞掉，回落本地缓存，绝不弹窗 / 阻断
+     * （§6.3 / §9.4）；1002 是否改走重登属 Q4B (g) 重判、本节点不裁定、不改行为。
      */
     async pull(): Promise<void> {
       // ⑥ 未登录：只用本地缓存，不调端点
@@ -122,11 +128,11 @@ export const useAppearanceStore = defineStore('appearance', {
         this.syncState = 'synced';
         this.apply();
       } catch {
-        // 见 40 号 §十四：sys-user token 打 app-user 端点预期 1002；§6.3 网络失败 / 空响应
-        // 同样三级兜底「本地缓存 → A×SYSTEM」。偏好读取失败绝不阻塞主界面。
+        // 40 号 §十五 乙口径下，会话失效 1002 与 §6.3 网络失败 / 空响应同走
+        // 三级兜底「本地缓存 → A×SYSTEM」；偏好读取失败绝不阻塞主界面。
+        // 1002 是否改走重登（U2 原意）属 Q4B (g) 重判，本节点照带现有实现、不裁定。
         // GET 失败不覆盖本地缓存；若仍有 pending（PUT 成功但 GET 未对齐），readPending()
         // 仍为 true → 维持 'pending'，绝不静默回落 'local'（§9.3）。
-        // 待龙哥综合验收裁定是否补 sys 侧镜像端点；本节点不新增端点、不改鉴权。
         this.pref = readCache();
         this.syncState = readPending() ? 'pending' : 'local';
         this.apply();
